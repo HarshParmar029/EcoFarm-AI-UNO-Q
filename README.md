@@ -134,7 +134,7 @@ flowchart TB
     subgraph Output["📡 OUTPUT LAYER"]
         O1["Relay + Pump"]
         O2["Green/Red LED + Buzzer"]
-        O3["1.3\" OLED Display"]
+        O3["1.3in OLED Display"]
         O4["8×13 LED Matrix"]
         O5["LoRa RA-02 433MHz<br/>Village Broadcast"]
         O6["Wi-Fi Web Dashboard<br/>(Mobile + Desktop)"]
