@@ -499,15 +499,16 @@ EcoFarm AI was built for the **Arduino Physical AI Challenge India 2026** (Track
 ---
 
 ## 📚 References
-
 - [Arduino UNO Q Documentation](https://docs.arduino.cc/hardware/uno-q/)
 - [Edge Impulse Documentation](https://docs.edgeimpulse.com/)
 - [EcoFarm AI Edge Impulse Project](https://studio.edgeimpulse.com/public/1089108/live/acquisition/training?page=1)
 - [PlantVillage Dataset (Kaggle)](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset)
 - [LoRa Library by Sandeep Mistry](https://github.com/sandeepmistry/arduino-LoRa)
 - [U8g2 Library](https://github.com/olikraus/u8g2)
-- Demo Video: *coming soon*
 
+**Live Standalone Dashboards** (hosted via GitHub Pages):
+- [🌾 Farmer Advisory Platform](https://harshparmar029.github.io/EcoFarm-AI-UNO-Q/dashboards/EcoFarm_AI_Farmer_Advisory_Platform.html)
+- Demo Video: *coming soon*
 ---
 
 ## 👤 Author & Declaration
