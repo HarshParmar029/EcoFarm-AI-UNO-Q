@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoFarm AI — Farmer Advisory Platform</title>
+<style>
+  :root{
+    --bg:#0F3D2E; --card:#14503C; --card2:#0d2e22; --line:#1e6e50;
+    --text:#ffffff; --muted:#AFC9BC;
+    --amber:#F5A623; --green:#2E8B57; --red:#B23A2E; --blue:#2E86AB; --violet:#9B7EDE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:Arial, sans-serif;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(46,134,171,0.08), transparent),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(245,166,35,0.08), transparent),
+      var(--bg);
+    color:var(--text); min-height:100vh; padding:28px 16px 60px;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+  header{text-align:center;margin-bottom:20px;}
+  header h1{color:var(--amber);font-size:1.8em;}
+  header .sub{color:var(--muted);font-size:13px;margin-top:4px;}
+
+  .disclaimer{
+    background:rgba(245,166,35,0.1);border:1px solid var(--amber);border-radius:12px;
+    padding:12px 16px;font-size:12px;color:#F5D9A8;margin-bottom:22px;text-align:center;
+  }
+
+  .section-title{
+    font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;
+    margin:26px 0 12px;display:flex;align-items:center;gap:8px;
+  }
+  .section-title::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  .card{
+    background:var(--card);border-radius:18px;padding:22px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.3);margin-bottom:16px;
+  }
+
+  /* ---------- Crop & date inputs ---------- */
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .field{flex:1;min-width:180px;}
+  .field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;letter-spacing:0.4px;}
+  select, input[type=date], input[type=range], input[type=number]{
+    width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card2);color:#fff;font-size:14px;
+  }
+
+  /* ---------- Growth timeline ---------- */
+  .timeline{position:relative;height:64px;margin:18px 0 8px;}
+  .timeline-track{position:absolute;top:28px;left:0;right:0;height:6px;background:var(--card2);border-radius:4px;}
+  .timeline-fill{position:absolute;top:28px;left:0;height:6px;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:4px;transition:width 0.6s ease;}
+  .timeline-dot{position:absolute;top:20px;width:22px;height:22px;border-radius:50%;background:var(--amber);
+    border:3px solid var(--card);transform:translateX(-50%);transition:left 0.6s ease;box-shadow:0 0 12px rgba(245,166,35,0.6);}
+  .stage-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;}
+
+  .harvest-banner{
+    background:var(--card2);border-radius:12px;padding:16px;text-align:center;margin-top:14px;
+  }
+  .harvest-banner .days{font-size:2em;font-weight:bold;color:var(--amber);}
+  .harvest-banner .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+  .harvest-banner .range{font-size:11px;color:var(--muted);margin-top:6px;}
+
+  /* ---------- Water/care schedule ---------- */
+  .care-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(max-width:640px){.care-grid{grid-template-columns:1fr;}}
+  .care-item{background:var(--card2);border-radius:12px;padding:14px;}
+  .care-item .h{font-size:12px;font-weight:bold;color:var(--amber);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .care-item .v{font-size:1.1em;font-weight:bold;}
+  .care-item .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+  /* ---------- Revenue calculator ---------- */
+  .calc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .calc-row .lbl2{font-size:12.5px;color:var(--muted);}
+  .calc-row .valbig{font-size:1.05em;font-weight:bold;color:var(--amber);}
+  .revenue-result{
+    background:linear-gradient(135deg,#1c6b4c,#0d3a2a);border-radius:14px;padding:20px;text-align:center;margin-top:6px;
+  }
+  .revenue-result .amt{font-size:2.1em;font-weight:bold;color:#8FE3B0;}
+  .revenue-result .lbl{font-size:11.5px;color:var(--muted);margin-top:4px;}
+  .price-source{font-size:11px;color:var(--muted);margin-top:10px;text-align:center;}
+  .price-source a{color:#8FD3F5;}
+
+  /* ---------- Schemes ---------- */
+  .scheme-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  .scheme-card{
+    background:var(--card2);border-radius:14px;padding:16px;border-left:4px solid var(--blue);
+  }
+  .scheme-card h4{font-size:14px;color:#fff;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .scheme-card h4 .tag{font-size:10px;background:rgba(46,134,171,0.2);color:#8FD3F5;padding:2px 9px;border-radius:999px;font-weight:normal;}
+  .scheme-card p{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+  .scheme-card a{font-size:11.5px;color:#8FD3F5;text-decoration:none;font-weight:bold;}
+  .scheme-card a:hover{text-decoration:underline;}
+
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🌾 EcoFarm AI — Farmer Advisory Platform</h1>
+    <div class="sub">Crop stage tracker · water &amp; care schedule · revenue calculator · government schemes</div>
+  </header>
+
+  <div class="disclaimer">
+    ⚠️ Growth timings are typical agronomic averages and market prices are reference ranges only — both vary with variety, weather, soil, and local mandi supply/demand. Always cross-check live prices on <strong>Agmarknet</strong> / <strong>e-NAM</strong> and confirm scheme eligibility on the official government portal before acting.
+  </div>
+
+  <!-- ============ CROP STAGE + HARVEST COUNTDOWN ============ -->
+  <div class="section-title">Crop &amp; Growth Stage</div>
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label>Crop</label>
+        <select id="cropSelect">
+          <option value="tomato">Tomato</option>
+          <option value="cotton">Cotton</option>
+          <option value="groundnut">Groundnut</option>
+          <option value="wheat">Wheat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Transplanting / Sowing Date</label>
+        <input type="date" id="sowDate">
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-track"></div>
+      <div class="timeline-fill" id="tlFill" style="width:0%;"></div>
+      <div class="timeline-dot" id="tlDot" style="left:0%;"></div>
+    </div>
+    <div class="stage-labels">
+      <span>Seedling</span><span>Vegetative</span><span>Flowering</span><span>Fruiting</span><span>Harvest</span>
+    </div>
+
+    <div class="harvest-banner">
+      <div class="days" id="daysLeft">—</div>
+      <div class="lbl" id="stageNow">Select a sowing date to begin</div>
+      <div class="range" id="harvestRange"></div>
+    </div>
+  </div>
+
+  <!-- ============ WATER + CARE SCHEDULE ============ -->
+  <div class="section-title">Water &amp; Crop-Care Guidance (by growth stage)</div>
+  <div class="card">
+    <div class="care-grid">
+      <div class="care-item">
+        <div class="h">💧 Water Requirement</div>
+        <div class="v" id="waterVal">—</div>
+        <div class="d" id="waterNote">Based on current growth stage and EcoFarm AI's live soil-moisture reading (zones &lt;30% trigger auto-irrigation).</div>
+      </div>
+      <div class="care-item">
+        <div class="h">🧪 Crop-Care Note</div>
+        <div class="v" id="careVal">—</div>
+        <div class="d" id="careNote">General agronomic guidance only — always follow product label instructions and local Krishi Vigyan Kendra (KVK) advice for exact dosage.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ REVENUE CALCULATOR ============ -->
+  <div class="section-title">Expected Revenue Calculator</div>
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label>Expected Yield (kg)</label>
+        <input type="number" id="yieldInput" value="800" min="0">
+      </div>
+      <div class="field">
+        <label>Reference Market Price (₹/kg): <span id="priceDisplay" style="color:var(--amber);font-weight:bold;">28</span></label>
+        <input type="range" id="priceSlider" min="5" max="55" value="28">
+      </div>
+    </div>
+    <div class="calc-row">
+      <span class="lbl2">Gujarat tomato mandi reference range (Aug 2026)</span>
+      <span class="valbig">₹15 – ₹45 / kg</span>
+    </div>
+    <div class="revenue-result">
+      <div class="amt" id="revenueAmt">₹0</div>
+      <div class="lbl">Estimated gross revenue before transport, commission &amp; mandi fees</div>
+    </div>
+    <div class="price-source">
+      Reference range based on recent Gujarat APMC mandi data (Ahmedabad, Surat) — actual price varies daily by mandi and quality.
+      Check live rates at <a href="https://agmarknet.gov.in" target="_blank">agmarknet.gov.in</a> or <a href="https://www.enam.gov.in" target="_blank">enam.gov.in</a> before selling.
+    </div>
+  </div>
+
+  <!-- ============ GOVERNMENT SCHEMES ============ -->
+  <div class="section-title">Government Schemes for Farmers (India — verify on official portal)</div>
+  <div class="card">
+    <div class="scheme-grid">
+
+      <div class="scheme-card">
+        <h4>PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) <span class="tag">Income Support</span></h4>
+        <p>₹6,000/year direct benefit transfer to eligible landholding farmer families, paid in 3 equal installments of ₹2,000 directly to Aadhaar-linked bank accounts. No minimum land-size requirement.</p>
+        <a href="https://pmkisan.gov.in" target="_blank">→ pmkisan.gov.in</a>
+      </div>
+
+      <div class="scheme-card">
+        <h4>PMFBY (Pradhan Mantri Fasal Bima Yojana) <span class="tag">Crop Insurance</span></h4>
+        <p>Insures standing crops against weather damage, pests and disease. Farmer's premium share is capped: 2% for Kharif crops, 1.5% for Rabi crops, 5% for commercial/horticulture crops (like tomato) — the rest is government-subsidized.</p>
+        <a href="https://pmfby.gov.in" target="_blank">→ pmfby.gov.in</a>  ·  Helpline: 14447
+      </div>
+
+      <div class="scheme-card">
+        <h4>Kisan Credit Card (KCC) <span class="tag">Farm Credit</span></h4>
+        <p>Short-term credit for seeds, fertilizer, and equipment at an effective ~4% interest rate (with prompt repayment incentive). Also usable for allied activities like dairy and fisheries.</p>
+        <a href="https://www.myscheme.gov.in" target="_blank">→ Apply via bank / myscheme.gov.in</a>
+      </div>
+
+      <div class="scheme-card">
+        <h4>Soil Health Card Scheme <span class="tag">Free Soil Testing</span></h4>
+        <p>Free soil testing every 2–3 years with crop-specific fertilizer/nutrient recommendations for your exact field — directly relevant to tuning EcoFarm AI's irrigation and fertilization thresholds.</p>
+        <a href="https://soilhealth.dac.gov.in" target="_blank">→ soilhealth.dac.gov.in</a>
+      </div>
+
+      <div class="scheme-card">
+        <h4>PM-KUSUM <span class="tag">Solar Pumps</span></h4>
+        <p>Subsidy for solar-powered irrigation pumps and solarising existing grid-connected pump sets — pairs naturally with EcoFarm AI's auto pump-control relay for a fully solar-powered setup.</p>
+        <a href="https://pmkusum.mnre.gov.in" target="_blank">→ pmkusum.mnre.gov.in</a>
+      </div>
+
+      <div class="scheme-card">
+        <h4>PMKSY – Per Drop More Crop <span class="tag">Micro-Irrigation Subsidy</span></h4>
+        <p>Subsidy (varies by state, typically 55–80% for small/marginal farmers) on drip and sprinkler irrigation systems — directly complements EcoFarm AI's 3-zone precision watering.</p>
+        <a href="https://pmksy.gov.in" target="_blank">→ pmksy.gov.in</a>
+      </div>
+
+      <div class="scheme-card">
+        <h4>e-NAM (National Agriculture Market) <span class="tag">Better Selling Price</span></h4>
+        <p>Unified online trading platform connecting 1,000+ mandis across India, letting farmers compare and access prices beyond their local APMC yard for potentially better realization.</p>
+        <a href="https://www.enam.gov.in" target="_blank">→ enam.gov.in</a>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    EcoFarm AI · Arduino UNO Q · This advisory panel provides general, educational guidance only — it is not a substitute for advice from your local Krishi Vigyan Kendra (KVK), agriculture extension officer, or the official government scheme portals linked above.<br>
+    Scheme details and mandi price ranges reflect publicly available information as of August 2026 and are subject to change — always verify on the official source before relying on them financially.
+  </footer>
+</div>
+
+<script>
+  // ---------------------------------------------------------------
+  // Crop growth-stage models — typical, widely-cited day ranges for
+  // Indian growing conditions. Presented as ranges, not guarantees.
+  // ---------------------------------------------------------------
+  const crops = {
+    tomato: {
+      totalDaysMin: 70, totalDaysMax: 90,
+      stages: [
+        {name:'Seedling',   endPct:0.15, water:'1–2 L/plant/day',  care:'Watch for damping-off; keep soil moist but not waterlogged.'},
+        {name:'Vegetative', endPct:0.40, water:'2–3 L/plant/day',  care:'Nitrogen-rich feed supports leaf growth; monitor for early blight spots.'},
+        {name:'Flowering',  endPct:0.60, water:'3–4 L/plant/day',  care:'Reduce excess nitrogen; potassium supports fruit set. Watch humidity for fungal risk.'},
+        {name:'Fruiting',   endPct:0.85, water:'4–5 L/plant/day',  care:'Consistent watering prevents blossom-end rot. Copper-based fungicide spray every 7–10 days in humid weather is a common preventive practice for blight — confirm dosage with a KVK/agri-input dealer.'},
+        {name:'Harvest',    endPct:1.00, water:'Reduce gradually', care:'Ease off watering 5–7 days before harvest to concentrate flavor and reduce cracking.'},
+      ]
+    },
+    cotton: {
+      totalDaysMin: 150, totalDaysMax: 180,
+      stages: [
+        {name:'Seedling',   endPct:0.12, water:'Light, frequent irrigation', care:'Protect from early sucking pests (aphids, jassids).'},
+        {name:'Vegetative', endPct:0.35, water:'Moderate, 7–10 day interval', care:'Nitrogen top-dressing supports canopy growth.'},
+        {name:'Flowering',  endPct:0.55, water:'Critical — avoid moisture stress', care:'Watch for bollworm; pheromone traps are a common IPM practice.'},
+        {name:'Fruiting',   endPct:0.85, water:'Reduce as bolls mature',  care:'Balanced potassium supports boll development.'},
+        {name:'Harvest',    endPct:1.00, water:'Stop irrigation before picking', care:'Multiple pickings as bolls open — do not delay after opening.'},
+      ]
+    },
+    groundnut: {
+      totalDaysMin: 100, totalDaysMax: 130,
+      stages: [
+        {name:'Seedling',   endPct:0.15, water:'Light irrigation',       care:'Ensure good drainage — waterlogging harms germination.'},
+        {name:'Vegetative', endPct:0.40, water:'Moderate, regular',       care:'Gypsum application at flowering supports pod development.'},
+        {name:'Flowering',  endPct:0.60, water:'Critical stage — do not stress', care:'Pegging (pod entry into soil) needs adequate soil moisture.'},
+        {name:'Fruiting',   endPct:0.85, water:'Moderate, tapering',      care:'Watch for leaf spot disease in humid conditions.'},
+        {name:'Harvest',    endPct:1.00, water:'Stop 10–15 days prior',   care:'Dry soil at harvest makes lifting the pods easier.'},
+      ]
+    },
+    wheat: {
+      totalDaysMin: 120, totalDaysMax: 150,
+      stages: [
+        {name:'Seedling',   endPct:0.15, water:'1 irrigation at 20–25 days', care:'Ensure uniform stand establishment.'},
+        {name:'Vegetative', endPct:0.40, water:'Irrigate at tillering',      care:'Nitrogen top-dressing after first irrigation boosts tillering.'},
+        {name:'Flowering',  endPct:0.60, water:'Critical — flowering/booting stage', care:'Moisture stress here directly cuts yield.'},
+        {name:'Fruiting',   endPct:0.85, water:'Irrigate at grain-filling',  care:'Watch for rust in humid, cool weather.'},
+        {name:'Harvest',    endPct:1.00, water:'Stop 15–20 days before harvest', care:'Grain hardness test — bite test or press with nail.'},
+      ]
+    }
+  };
+
+  const cropSelect = document.getElementById('cropSelect');
+  const sowDate = document.getElementById('sowDate');
+  const tlFill = document.getElementById('tlFill');
+  const tlDot = document.getElementById('tlDot');
+  const daysLeft = document.getElementById('daysLeft');
+  const stageNow = document.getElementById('stageNow');
+  const harvestRange = document.getElementById('harvestRange');
+  const waterVal = document.getElementById('waterVal');
+  const careVal = document.getElementById('careVal');
+
+  // default: today minus 20 days so something is visible immediately
+  const today = new Date();
+  const defaultSow = new Date(today);
+  defaultSow.setDate(defaultSow.getDate() - 20);
+  sowDate.value = defaultSow.toISOString().split('T')[0];
+
+  function update(){
+    const crop = crops[cropSelect.value];
+    const sow = new Date(sowDate.value);
+    if (isNaN(sow.getTime())) return;
+
+    const now = new Date();
+    const elapsedDays = Math.max(0, Math.round((now - sow) / 86400000));
+    const avgTotal = (crop.totalDaysMin + crop.totalDaysMax) / 2;
+    const pct = Math.min(1, elapsedDays / avgTotal);
+
+    tlFill.style.width = (pct*100) + '%';
+    tlDot.style.left = (pct*100) + '%';
+
+    // find current stage
+    let stage = crop.stages[crop.stages.length-1];
+    for (const s of crop.stages) {
+      if (pct <= s.endPct) { stage = s; break; }
+    }
+
+    const daysToMin = crop.totalDaysMin - elapsedDays;
+    const daysToMax = crop.totalDaysMax - elapsedDays;
+
+    if (daysToMax <= 0) {
+      daysLeft.textContent = 'Ready';
+      stageNow.textContent = 'Harvest window — crop should be ready';
+    } else {
+      const mid = Math.max(0, Math.round((daysToMin+daysToMax)/2));
+      daysLeft.textContent = mid;
+      stageNow.textContent = 'Days to harvest (typical) — currently in ' + stage.name + ' stage';
+    }
+    harvestRange.textContent = `Typical full cycle: ${crop.totalDaysMin}–${crop.totalDaysMax} days from sowing/transplanting (variety and climate dependent)`;
+
+    waterVal.textContent = stage.water;
+    careVal.textContent = stage.name + ' stage';
+    document.getElementById('careNote').textContent = stage.care;
+  }
+
+  cropSelect.addEventListener('change', update);
+  sowDate.addEventListener('change', update);
+  update();
+
+  // ---------------- Revenue calculator ----------------
+  const yieldInput = document.getElementById('yieldInput');
+  const priceSlider = document.getElementById('priceSlider');
+  const priceDisplay = document.getElementById('priceDisplay');
+  const revenueAmt = document.getElementById('revenueAmt');
+
+  function updateRevenue(){
+    const y = parseFloat(yieldInput.value) || 0;
+    const p = parseFloat(priceSlider.value) || 0;
+    priceDisplay.textContent = p;
+    const total = y * p;
+    revenueAmt.textContent = '₹' + total.toLocaleString('en-IN');
+  }
+  yieldInput.addEventListener('input', updateRevenue);
+  priceSlider.addEventListener('input', updateRevenue);
+  updateRevenue();
+</script>
+</body>
+</html>
