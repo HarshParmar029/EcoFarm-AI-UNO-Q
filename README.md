@@ -508,7 +508,8 @@ EcoFarm AI was built for the **Arduino Physical AI Challenge India 2026** (Track
 
 **Live Standalone Dashboards** (hosted via GitHub Pages):
 - [🌾 Farmer Advisory Platform](https://harshparmar029.github.io/EcoFarm-AI-UNO-Q/dashboards/EcoFarm_AI_Farmer_Advisory_Platform.html)
-- Demo Video: *coming soon*
+  
+- Demo Video: (https://drive.google.com/file/d/1ffssasdDGP47N2glOk9EOX2IHYWHtLz_/view?usp=sharing)
 ---
 
 ## 👤 Author & Declaration
